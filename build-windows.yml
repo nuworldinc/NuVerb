@@ -1,0 +1,29 @@
+name: Build NuVerb for Windows
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build-windows:
+    runs-on: windows-2022
+    steps:
+      - name: Check out the project
+        uses: actions/checkout@v4
+
+      - name: Get JUCE 8.0.4 (the project expects it beside the NuVerb folder)
+        shell: pwsh
+        run: git clone --depth 1 --branch 8.0.4 https://github.com/juce-framework/JUCE.git JUCE
+
+      - name: Build NuVerb (VST3 + Standalone, Release)
+        shell: pwsh
+        working-directory: NuVerb
+        run: ./build-windows.ps1
+
+      - name: Upload the Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: NuVerb-Windows
+          path: |
+            NuVerb/build-windows/NuVerb_artefacts/Release/VST3/NuVerb.vst3
+            NuVerb/build-windows/NuVerb_artefacts/Release/Standalone/NuVerb.exe
